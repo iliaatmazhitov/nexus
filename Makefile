@@ -8,7 +8,7 @@ COMPOSE              ?= docker compose
 COMPOSE_FILE         := compose.yaml
 
 .DEFAULT_GOAL := help
-.PHONY: help up down run test vet fmt lint check tools
+.PHONY: help up down run test vet build fmt lint check tools
 
 help: ## Показать список целей
 	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z_-]+:.*##/ {printf "  \033[36m%-8s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -30,13 +30,16 @@ test: ## Тесты с race-детектором
 vet: ## go vet
 	cd $(BACKEND_DIR) && go vet ./...
 
+build: ## собираем
+	cd $(BACKEND_DIR) && go build ./...
+
 fmt: tools ## Отформатировать код (gofumpt + goimports)
 	cd $(BACKEND_DIR) && "$(GOLANGCI_LINT)" fmt ./...
 
 lint: tools ## golangci-lint
 	cd $(BACKEND_DIR) && "$(GOLANGCI_LINT)" run ./...
 
-check: vet lint test ## Всё, что проверяет CI: vet → lint → test -race
+check: build vet lint test ## Всё, что проверяет CI: build -> vet -> lint -> test -race
 
 tools: ## Установить golangci-lint нужной версии в backend/bin
 	@"$(GOLANGCI_LINT)" version 2>/dev/null | grep -q "version $(GOLANGCI_LINT_VERSION:v%=%) " || { \
