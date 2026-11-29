@@ -8,9 +8,7 @@ import (
 	"github.com/essentialkaos/translit/v3"
 )
 
-var (
-	ErrUsernameTaken = errors.New("all username candidates are taken")
-)
+var ErrUsernameTaken = errors.New("all username candidates are taken")
 
 func chooseUsername(firstName string, lastName string, isTaken map[string]bool) (string, error) {
 	letters := utf8.RuneCountInString(firstName)
