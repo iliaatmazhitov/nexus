@@ -5,7 +5,7 @@
 Нужны Git, Go 1.26.8, make и C-компилятор для race-детектора. Команды make выполняются из корня репозитория. Для запуска одного сервера Docker не требуется.
 
 ```bash
-git clone https://github.com/iliaatmazhitov/nexus.git
+git clone https://github.com/nexus-messenger-team/nexus.git
 cd nexus
 git config core.hooksPath .githooks
 make run
