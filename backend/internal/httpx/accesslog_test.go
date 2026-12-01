@@ -1,4 +1,4 @@
-package httpx
+package httpx_test
 
 import (
 	"bytes"
@@ -12,6 +12,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/iliaatmazhitov/nexus/internal/httpx"
 )
 
 func TestAccessLog(t *testing.T) {
@@ -44,7 +45,7 @@ func TestAccessLog(t *testing.T) {
 				w.WriteHeader(tc.handlerStatus)
 			})
 
-			handler := AccessLog(logger)(next)
+			handler := httpx.AccessLog(logger)(next)
 
 			req := httptest.NewRequest(http.MethodGet, tc.path, nil)
 			rec := httptest.NewRecorder()
@@ -87,7 +88,7 @@ func TestAccessLogSchema(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 	})
 	router := chi.NewRouter()
-	router.Use(middleware.RequestID, middleware.ClientIPFromRemoteAddr, AccessLog(logger))
+	router.Use(middleware.RequestID, middleware.ClientIPFromRemoteAddr, httpx.AccessLog(logger))
 	router.Get("/api/v1/me", next)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/me?token=query-secret", nil)
@@ -202,7 +203,7 @@ func TestAccessLogRoute(t *testing.T) {
 			logger := slog.New(slog.NewJSONHandler(&buf, nil))
 
 			router := chi.NewRouter()
-			router.Use(AccessLog(logger))
+			router.Use(httpx.AccessLog(logger))
 			router.Route("/api/v1", func(r chi.Router) {
 				r.Get("/channels/{id}", func(w http.ResponseWriter, _ *http.Request) {
 					w.WriteHeader(http.StatusOK)
