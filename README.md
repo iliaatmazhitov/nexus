@@ -8,9 +8,55 @@ Nexus - корпоративный мессенджер
 - `go`: 1.26.8
 - `make`
 - `gcc` для работы `-race`
-- Docker compose (используется для `make up` и `make down`)
-- `make up` и `make down` имеют проверку на наличие compose файла и пока выдают что файла нет, compose.yaml
-добавляется отдельной задачей
+- Docker Compose для локального запуска PostgreSQL и Redis.
+
+## Локальный запуск PostgreSQL и Redis
+
+Выполняйте команды из корня репозитория. На Windows сначала запустите Docker Desktop.
+
+### Настройка при первом запуске
+
+Создайте файл `deploy/.env` рядом с `docker-compose.yml` с двумя строками:
+
+```dotenv
+POSTGRES_PASSWORD=YOUR_LOCAL_PASSWORD
+POSTGRES_HOST_PORT=5432
+```
+
+Замените `YOUR_LOCAL_PASSWORD` своим локальным паролем. Случайный пароль можно сгенерировать в PowerShell командой `[guid]::NewGuid().ToString('N')`. Сохраните его в `deploy/.env` и используйте при последующих запусках: PostgreSQL задаёт пароль при первом создании базы. Если порт `5432` занят, укажите `5433`. Для Redis используется порт `6379`. Оба сервиса доступны только через `127.0.0.1`.
+
+### Запуск и проверка
+
+```sh
+docker compose -f deploy/docker-compose.yml config --quiet
+docker compose -f deploy/docker-compose.yml up -d
+docker compose -f deploy/docker-compose.yml ps
+```
+
+Первая команда проверяет конфигурацию. При первом запуске Docker скачает образы. Когда сервисы будут готовы, `ps` покажет `(healthy)` для `postgres` и `redis`. Если видите `starting`, повторите `ps` через несколько секунд.
+
+Для запуска также можно использовать `make up`, для остановки — `make down`. Обе команды используют `deploy/docker-compose.yml`.
+
+### Подключение бэкенда
+
+Бэкенд запускается отдельно. Образец переменной `DATABASE_URL` находится в `backend/.env.example`. Для локальной настройки скопируйте шаблон в `backend/.env`, подставьте пароль из `deploy/.env` и тот же порт PostgreSQL. Передайте `DATABASE_URL` в окружение процесса бэкенда. Пользователь и база данных — `nexus`. Подключение бэкенда к Redis на этом этапе не требуется. Оба локальных файла `.env` игнорируются Git.
+
+### Логи и остановка
+
+```sh
+docker compose -f deploy/docker-compose.yml logs --tail=50 postgres redis
+docker compose -f deploy/docker-compose.yml down
+```
+
+Обычный `down` удаляет контейнеры, но сохраняет именованные тома. После следующего `up -d` данные PostgreSQL снова доступны.
+
+### Полное удаление локальных данных
+
+Только если вы хотите стереть локальную базу PostgreSQL и данные Redis, выполните отдельную команду:
+
+```sh
+docker compose -f deploy/docker-compose.yml down --volumes
+```
 
 ## Линтер
 Линтер устанавливается самостоятельно благодаря `make tools`
