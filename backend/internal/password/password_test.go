@@ -5,8 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/iliaatmazhitov/nexus/internal/password"
 	"golang.org/x/crypto/bcrypt"
+
+	"github.com/iliaatmazhitov/nexus/internal/password"
 )
 
 func TestNewHasher(t *testing.T) {
@@ -120,7 +121,6 @@ func TestHasherVerifyWrongPassword(t *testing.T) {
 
 func TestHasherHashDifferentHashesForSamePassword(t *testing.T) {
 	hasher, err := password.NewHasher(bcrypt.MinCost)
-
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

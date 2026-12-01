@@ -54,7 +54,6 @@ func (h *Hasher) Verify(password string, hash string) (bool, error) {
 	}
 
 	err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
-
 	if err != nil {
 		if errors.Is(err, bcrypt.ErrMismatchedHashAndPassword) {
 			return false, nil
