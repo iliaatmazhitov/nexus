@@ -327,3 +327,34 @@ func TestHasherHashPreservesWhitespace(t *testing.T) {
 		t.Fatal("hash of \" test \" didn't verify with \" test \"")
 	}
 }
+
+func TestHasherHashEmptyPassword(t *testing.T) {
+	hasher, err := password.NewHasher(bcrypt.MinCost)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	hash, err := hasher.Hash("")
+	if err != nil {
+		t.Fatalf("hash empty password: %v", err)
+	}
+	if hash == "" {
+		t.Fatal("hash returned empty hash for empty password")
+	}
+
+	ok, err := hasher.Verify("", hash)
+	if err != nil {
+		t.Fatalf("verify empty password: %v", err)
+	}
+	if !ok {
+		t.Fatal("verify returned false for empty password")
+	}
+
+	ok, err = hasher.Verify("non-empty", hash)
+	if err != nil {
+		t.Fatalf("verify non-empty against empty hash: %v", err)
+	}
+	if ok {
+		t.Fatal("verify returned true for non-empty password against empty hash")
+	}
+}
