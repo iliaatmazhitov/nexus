@@ -5,7 +5,7 @@ BACKEND_DIR          := backend
 GOLANGCI_LINT_VERSION := v2.15.0
 GOLANGCI_LINT        := $(CURDIR)/$(BACKEND_DIR)/bin/golangci-lint
 COMPOSE              ?= docker compose
-COMPOSE_FILE         := compose.yaml
+COMPOSE_FILE         := deploy/docker-compose.yml
 
 .DEFAULT_GOAL := help
 .PHONY: help up down run test vet build fmt lint check tools
@@ -14,12 +14,12 @@ help: ## Показать список целей
 	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z_-]+:.*##/ {printf "  \033[36m%-8s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 up: ## Поднять окружение (docker compose up -d)
-	@test -f $(COMPOSE_FILE) || { echo "no compose.yaml file yet"; exit 1; }
-	$(COMPOSE) up -d
+	@test -f $(COMPOSE_FILE) || { echo "missing $(COMPOSE_FILE)"; exit 1; }
+	$(COMPOSE) -f "$(COMPOSE_FILE)" up -d
 
 down: ## Остановить окружение (docker compose down)
-	@test -f $(COMPOSE_FILE) || { echo "no compose.yaml file yet"; exit 1; }
-	$(COMPOSE) down
+	@test -f $(COMPOSE_FILE) || { echo "missing $(COMPOSE_FILE)"; exit 1; }
+	$(COMPOSE) -f "$(COMPOSE_FILE)" down
 
 run: ## Запустить сервер локально
 	cd $(BACKEND_DIR) && go run ./cmd/server
