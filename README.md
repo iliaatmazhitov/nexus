@@ -39,7 +39,22 @@ docker compose -f deploy/docker-compose.yml ps
 
 ### Подключение бэкенда
 
-Бэкенд запускается отдельно. Образец переменной `DATABASE_URL` находится в `backend/.env.example`. Для локальной настройки скопируйте шаблон в `backend/.env`, подставьте пароль из `deploy/.env` и тот же порт PostgreSQL. Передайте `DATABASE_URL` в окружение процесса бэкенда. Пользователь и база данных — `nexus`. Подключение бэкенда к Redis на этом этапе не требуется. Оба локальных файла `.env` игнорируются Git.
+Бэкенд запускается отдельно. Образец переменной `DATABASE_URL` находится в `backend/.env.example`. Для локальной настройки скопируйте шаблон в `backend/.env`, подставьте пароль из `deploy/.env` и тот же порт PostgreSQL.
+
+Запустите из корня репозитория в PowerShell:
+
+```powershell
+$dbLine = Get-Content -LiteralPath .\backend\.env |
+    Where-Object { $_ -match '^DATABASE_URL=.+' } |
+    Select-Object -First 1
+if (-not $dbLine) { throw 'Заполните DATABASE_URL в backend/.env' }
+$env:DATABASE_URL = $dbLine.Substring('DATABASE_URL='.Length)
+
+Push-Location .\backend
+try { go run ./cmd/server } finally { Pop-Location }
+```
+
+Пользователь и база данных — `nexus`. Подключение бэкенда к Redis на этом этапе не требуется. Оба локальных файла `.env` игнорируются Git.
 
 ### Логи и остановка
 
