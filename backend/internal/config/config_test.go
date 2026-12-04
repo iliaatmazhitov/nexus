@@ -49,11 +49,11 @@ func TestDBUrlIntegriy(t *testing.T) {
 		{
 			name:            "loads explicit settings",
 			databaseURL:     "notEmptyURL",
-			appEnv:          "dev",
-			logFormat:       "json",
-			logLevel:        "INFO",
-			shutdownDrain:   "0s",
-			shutdownTimeout: "10s",
+			appEnv:          "prod",
+			logFormat:       "text",
+			logLevel:        "WARN",
+			shutdownDrain:   "5s",
+			shutdownTimeout: "30s",
 			expectedError:   false,
 		},
 		{
@@ -68,7 +68,7 @@ func TestDBUrlIntegriy(t *testing.T) {
 			databaseURL:   "notEmptyURL",
 			logLevel:      "car",
 			expectedError: true,
-			wantErrText:   "LOG_LEVEL must be INFO",
+			wantErrText:   "LOG_LEVEL must be one of the variations: INFO, WARN, DEBUG, ERROR",
 		},
 		{
 			name:          "uncorrect settings for optional settings",
@@ -83,6 +83,20 @@ func TestDBUrlIntegriy(t *testing.T) {
 			shutdownTimeout: "-2s",
 			expectedError:   true,
 			wantErrText:     "SHUTDOWN_TIMEOUT must be positive",
+		},
+		{
+			name:            "uncorrect settings for optional settings",
+			databaseURL:     "notEmptyURL",
+			shutdownTimeout: "0s",
+			expectedError:   true,
+			wantErrText:     "SHUTDOWN_TIMEOUT must be positive",
+		},
+		{
+			name:            "uncorrect settings for optional settings",
+			databaseURL:     "notEmptyURL",
+			shutdownTimeout: "10s.",
+			expectedError:   true,
+			wantErrText:     "invalid duration",
 		},
 	}
 

@@ -20,8 +20,8 @@ func (cfg *Config) validate() error {
 	if cfg.LogFormat != "json" && cfg.LogFormat != "text" {
 		return errors.New("LOG_FORMAT must be json or text")
 	}
-	if cfg.LogLevel != "INFO" && cfg.LogLevel != "WARN" {
-		return errors.New("LOG_LEVEL must be INFO or WARN")
+	if cfg.LogLevel != "INFO" && cfg.LogLevel != "WARN" && cfg.LogLevel != "DEBUG" && cfg.LogLevel != "ERROR" {
+		return errors.New("LOG_LEVEL must be one of the variations: INFO, WARN, DEBUG, ERROR")
 	}
 	if cfg.ShutdownDrain < 0 {
 		return errors.New("SHUTDOWN_DRAIN must be non-negative")
